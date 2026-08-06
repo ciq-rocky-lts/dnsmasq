@@ -13,7 +13,7 @@
 
 Name:           dnsmasq
 Version:        2.79
-Release:        31%{?extraversion:.%{extraversion}}%{?dist}.2
+Release:        36%{?extraversion:.%{extraversion}}%{?dist}
 Summary:        A lightweight DHCP/caching DNS server
 
 License:        GPLv2 or GPLv3
@@ -100,6 +100,18 @@ Patch44:        dnsmasq-2.85-domain-blocklist-speedup.patch
 Patch45:        dnsmasq-2.80-synth-domain-RHEL-15216.patch
 # https://thekelleys.org.uk/gitweb/?p=dnsmasq.git;a=commit;h=214a046f47b9f7dd56f5eef3a8678ccbd6e973b7
 Patch46:	dnsmasq-2.90-CVE-2023-50387-CVE-2023-50868.patch
+# http://thekelleys.org.uk/gitweb/?p=dnsmasq.git;a=commit;h=141a26f979b4bc959d8e866a295e24f8cf456920
+# http://thekelleys.org.uk/gitweb/?p=dnsmasq.git;a=commit;h=305cb79c5754d5554729b18a2c06fe7ce699687a
+# http://thekelleys.org.uk/gitweb/?p=dnsmasq.git;a=commit;h=ea6b0b2665ed95baa41fe813547103f7f1ccb953
+Patch47:        dnsmasq-2.85-forward-retries.patch
+# http://thekelleys.org.uk/gitweb/?p=dnsmasq.git;a=commit;h=45d8a2435e8200e892b82b6a04c7ddfb07a4165a
+# http://thekelleys.org.uk/gitweb/?p=dnsmasq.git;a=commit;h=eb1fe15ca80b6bc43cd6bfdf309ec6c590aff811
+Patch48:        dnsmasq-2.79-cname-collision.patch
+Patch49:        dnsmasq-2.93-CVE-2026-2291.patch
+Patch50:        dnsmasq-2.93-CVE-2026-4890.patch
+Patch51:        dnsmasq-2.93-CVE-2026-4891.patch
+Patch52:        dnsmasq-2.93-CVE-2026-4892.patch
+Patch53:        dnsmasq-2.93-CVE-2026-4893.patch
 
 # This is workaround to nettle bug #1549190
 # https://bugzilla.redhat.com/show_bug.cgi?id=1549190
@@ -178,7 +190,14 @@ server's leases.
 %patch43 -p1 -b .rh2156789
 %patch44 -p1 -b .rh2209031
 %patch45 -p1 -b .RHEL-15216
-%patch46 -p1 -b .CVE-2023-50868-CVE-2023-50387
+%patch46 -p1 -b .CVE-2023-50387-CVE-2023-50868
+%patch47 -p1 -b .RHEL-6586
+%patch48 -p1 -b .RHEL-61943
+%patch49 -p1 -b .CVE-2026-2291
+%patch50 -p1 -b .CVE-2026-4890
+%patch51 -p1 -b .CVE-2026-4891
+%patch52 -p1 -b .CVE-2026-4892
+%patch53 -p1 -b .CVE-2026-4893
 
 # use /var/lib/dnsmasq instead of /var/lib/misc
 for file in dnsmasq.conf.example man/dnsmasq.8 man/es/dnsmasq.8 src/config.h; do
@@ -278,13 +297,27 @@ install -Dpm 644 %{SOURCE2} %{buildroot}%{_sysusersdir}/dnsmasq.conf
 %{_mandir}/man1/dhcp_*
 
 %changelog
-* Wed Feb 28 2024 Tomas Korbar <tkorbar@redhat.com> - 2.79-31.2
-- Fix CVE 2023-50387 and CVE 2023-50868
-- Resolves: RHEL-25628
-- Resolves: RHEL-25666
+* Tue May 05 2026 Petr Menšík <pemensik@redhat.com> - 2.79-36
+- Prevent overflow in extract_name function (CVE-2026-2291)
+- Prevent DoS in DNSSEC validation (CVE-2026-4890)
+- Prevent out-of-bounds read in DNSSEC validation (CVE-2026-4891)
+- Prevent out-of-bounds write in DHCPv6 server (CVE-2026-4892)
+- Prevent source check avoidance by RFC 7871 client-subnet (CVE-2026-4893)
 
-* Wed Nov 01 2023 Petr Menšík <pemensik@redhat.com> - 2.79-31.1
-- Do not crash on invalid domain in --synth-domain option (RHEL-22741)
+* Mon Aug 18 2025 Tomas Korbar <tkorbar@redhat.com> - 2.79-35
+- Fix dnsmasq caching of intertwined CNAMES
+- Resolves: RHEL-61943
+
+* Mon Aug 11 2025 Petr Menšík <pemensik@redhat.com> - 2.79-34
+- Enable retries again (RHEL-6586)
+
+* Mon Mar 18 2024 Tomas Korbar <tkorbar@redhat.com> - 2.79-33
+- Fix CVE 2023-50387 and CVE 2023-50868
+- Resolves: RHEL-25667
+- Resolves: RHEL-25629
+
+* Wed Nov 01 2023 Petr Menšík <pemensik@redhat.com> - 2.79-32
+- Do not crash on invalid domain in --synth-domain option (RHEL-15216)
 
 * Wed Jun 14 2023 Petr Menšík <pemensik@redhat.com> - 2.79-31
 - Do not create and search --local and --address=/x/# domains (#2233542)
