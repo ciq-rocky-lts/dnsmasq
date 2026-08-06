@@ -20,7 +20,7 @@
 
 Name:           dnsmasq
 Version:        2.85
-Release:        14%{?extraversion:.%{extraversion}}%{?dist}.1
+Release:        14%{?extraversion:.%{extraversion}}.2%{?dist}.1
 Summary:        A lightweight DHCP/caching DNS server
 
 License:        GPLv2 or GPLv3
@@ -71,6 +71,15 @@ Patch14:        dnsmasq-2.85-domain-blocklist-speedup.patch
 Patch15:        dnsmasq-2.87-coverity-forward-cache.patch
 # https://thekelleys.org.uk/gitweb/?p=dnsmasq.git;a=commit;h=214a046f47b9f7dd56f5eef3a8678ccbd6e973b7
 Patch16:	dnsmasq-2.90-CVE-2023-50387-CVE-2023-50868.patch
+
+Patch100:	CVE-2026-4891.patch
+Patch101:	CVE-2026-4892.patch
+# CVE-2026-2291 — upstream backport
+Patch102: dnsmasq-2.85-CVE-2026-2291.patch
+# CVE-2026-4893 — upstream backport
+Patch103: dnsmasq-2.85-CVE-2026-4893.patch
+# CVE-2026-4890 — upstream backport
+Patch104: dnsmasq-2.85-CVE-2026-4890.patch
 
 # This is workaround to nettle bug #1549190
 # https://bugzilla.redhat.com/show_bug.cgi?id=1549190
@@ -214,6 +223,14 @@ install -Dpm 644 %{SOURCE2} %{buildroot}%{_sysusersdir}/%{name}.conf
 %{_mandir}/man1/dhcp_*
 
 %changelog
+* Thu Jul 23 2026 Jason Rodriguez <jrodriguez@ciq.com> - 2.85-14.2.1
+- Fix CVE-2026-2291
+- Fix CVE-2026-4893
+- Fix CVE-2026-4890
+
+* Mon May 18 2026 Pratham Patel <ppatel@ciq.com> - 2.85-14.1.1
+- Fix CVE-2026-4891 and CVE-2026-4892
+
 * Tue Feb 20 2024 Tomas Korbar <tkorbar@redhat.com> - 2.85-14.1
 - Fix CVE 2023-50387 and CVE 2023-50868
 - Resolves: RHEL-25674
